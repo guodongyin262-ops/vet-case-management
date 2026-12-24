@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>犬心血管与肾脏研究病例管理系统</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <section class="login-card">
+    <div class="brand-mark">研</div><h1>犬心血管与肾脏研究</h1><p class="muted">病例管理与实验进度平台</p>
+    <label>邮箱<input id="email" type="email" autocomplete="username" placeholder="注册邮箱"></label>
+    <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="密码"></label>
+    <div class="login-actions"><button id="loginBtn">登录</button><button id="signupBtn" class="secondary">注册账号</button></div>
+    <p id="loginMsg" class="message"></p>
+    <small>仅授权研究成员访问。首次使用需先配置 Supabase，详见 README。</small>
+  </section>
+</div>
+<div id="appView" class="hidden">
+<header class="topbar"><div><strong>犬心血管与肾脏研究</strong><span class="top-sub">病例管理系统</span></div><div class="user-area"><span id="userLabel"></span><span id="rolePill" class="pill"></span><button id="logoutBtn" class="outline small">退出</button></div></header>
+<div class="layout">
+<aside class="sidebar">
+  <button class="nav active" data-page="dashboard">总览</button>
+  <button class="nav" data-page="cases">病例档案</button>
+  <button class="nav" data-page="followups">随访记录</button>
+  <button class="nav" data-page="reviews">带教审核</button>
+</aside>
+<main>
+<section id="dashboardPage" class="page">
+  <div class="page-heading"><div><h2>实验进度总览</h2><p class="muted">病例收集、检查资料完整度与审核进度</p></div><button id="newCaseTop">＋ 新增病例</button></div>
+  <div class="stats"><article><span>病例总数</span><b id="statTotal">0</b></article><article><span>资料完整病例</span><b id="statComplete">0</b></article><article><span>待补充病例</span><b id="statMissing">0</b></article><article><span>待带教审核</span><b id="statReview">0</b></article></div>
+  <div class="panel"><div class="panel-head"><h3>分期病例分布</h3><span class="muted">按当前档案分期统计</span></div><div id="stageBars" class="stage-bars"></div></div>
+  <div class="panel"><div class="panel-head"><h3>近期需要处理</h3></div><div id="attentionList"></div></div>
+</section>
+<section id="casesPage" class="page hidden">
+ <div class="page-heading"><div><h2>病例档案</h2><p class="muted">按病例编号检索；点击病例可查看和编辑检查数据</p></div><button id="newCaseBtn">＋ 新增病例</button></div>
+ <div class="toolbar"><input id="caseSearch" placeholder="搜索病例编号、动物昵称、病历号"><select id="stageFilter"><option value="">全部分期</option><option>健康对照</option><option>B1</option><option>B2</option><option>C</option><option>D</option></select><select id="statusFilter"><option value="">全部资料状态</option><option value="missing">有缺失</option><option value="complete">资料完整</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>病例编号</th><th>动物昵称</th><th>分期</th><th>检查日期</th><th>资料完整度</th><th>审核状态</th><th>操作</th></tr></thead><tbody id="caseRows"></tbody></table></div>
+</section>
+<section id="followupsPage" class="page hidden">
+ <div class="page-heading"><div><h2>随访记录</h2><p class="muted">记录复查、分期变化、肾功能变化及临床结局</p></div><button id="newFollowupBtn">＋ 新增随访</button></div>
+ <div id="followupList" class="panel"></div>
+</section>
+<section id="reviewsPage" class="page hidden">
+ <div class="page-heading"><div><h2>带教审核</h2><p class="muted">带教老师可查看全部病例、标记资料问题并填写指导意见</p></div></div>
+ <div id="reviewList"></div>
+</section>
+</main></div>
+</div>
+<div id="caseModal" class="modal hidden"><div class="modal-card wide"><div class="modal-head"><h2 id="modalTitle">病例档案</h2><button class="x" data-close="caseModal">×</button></div><div id="caseForm" class="modal-body"></div><div class="modal-foot"><span id="caseFormMsg" class="message"></span><button class="secondary" data-close="caseModal">取消</button><button id="saveCaseBtn">保存病例</button></div></div></div>
+<div id="followModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>新增随访</h2><button class="x" data-close="followModal">×</button></div><div class="modal-body" id="followForm"></div><div class="modal-foot"><span id="followMsg" class="message"></span><button class="secondary" data-close="followModal">取消</button><button id="saveFollowBtn">保存随访</button></div></div></div>
+<div id="reviewModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>审核与指导意见</h2><button class="x" data-close="reviewModal">×</button></div><div class="modal-body" id="reviewForm"></div><div class="modal-foot"><span id="reviewMsg" class="message"></span><button class="secondary" data-close="reviewModal">取消</button><button id="saveReviewBtn">提交审核</button></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
