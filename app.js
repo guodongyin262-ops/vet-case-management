@@ -67,7 +67,7 @@ function renderReviews(){
  $("reviewList").innerHTML=cases.map(c=>{const d=c.data||{},q=completeness(c);return `<article class="review-card"><h3>${esc(d.case_no||"未编号")} · ${esc(d.name||"未命名")} <span class="status ${c.review_status==="已审核"?"good":"review"}">${esc(c.review_status||"待审核")}</span></h3><p>分期：${esc(stageName(d.stage))}　|　资料完成度：${q.pct}%　|　缺失项目：${q.missing.length}</p><p>审核意见：${esc(c.review_note||"尚无审核意见")}</p><button class="secondary small" onclick="openReview('${c.id}')">填写审核意见</button> <button class="outline small" onclick="openCase('${c.id}')">查看档案</button></article>`}).join("")||"<p class='muted'>暂无病例。</p>";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function field(k,label,value=""){return `<div class="field"><label>${label}${requiredKeys.includes(k)?" *":""}</label><input data-key="${k}" value="${esc(value)}" ${!isEditor()?"disabled":""}></div>`}
+function field(k,label,value=""){const marked=requiredKeys.includes(k)&&!["heart_rate","murmur_grade","lvfs","tr"].includes(k);return `<div class="field"><label>${label}${marked?" *":""}</label><input data-key="${k}" value="${esc(value)}" ${!isEditor()?"disabled":""}></div>`}
 function openCase(id){
  if(!isEditor()&&profile.role!=="teacher"){toast("无权查看");return}
  editingCase=cases.find(c=>c.id===id)||null;const d=editingCase?.data||{};
