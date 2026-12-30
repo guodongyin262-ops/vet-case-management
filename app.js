@@ -17,7 +17,7 @@ const sections = [
  ["右肾内动脉", [["r_psv","PSV（cm/s）"],["r_edv","EDV（cm/s）"],["r_ri","RI"]]],
  ["右肾内静脉", [["r_vii","VII"],["r_rvsi","RVSI"],["r_irvf","IRVF"]]]
 ];
-const requiredKeys = ["name","sex","medical_no","case_no","neutered","age","weight","breed","stage","exam_date","recorder","heart_rate","cr","bun","sdma","ntprobnp","cysc","vhs","lad","ao","la_ao","lved","lveddn","e_wave","epss","mine","rv_tei","pa","l_psv","l_edv","l_ri","l_vii","l_rvsi","l_irvf"];
+const requiredKeys = ["name","sex","medical_no","case_no","neutered","age","weight","breed","stage","exam_date","recorder","cr","bun","sdma","ntprobnp","cysc","vhs","lad","ao","la_ao","lved","lveddn","e_wave","epss","mine","rv_tei","pa","l_psv","l_edv","l_ri","l_vii","l_rvsi","l_irvf"];
 const labels = Object.fromEntries(sections.flatMap(s=>s[1]).map(x=>[x[0],x[1]]));
 const isEditor = () => profile && ["researcher","admin"].includes(profile.role);
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
