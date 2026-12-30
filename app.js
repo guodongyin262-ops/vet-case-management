@@ -10,7 +10,7 @@ const sections = [
  ["生化指标", [["cr","肌酐 Cr（μmol/L）"],["bun","尿素氮 BUN（mmol/L）"],["sdma","SDMA（μg/dL）"],["ntprobnp","NT-proBNP（pmol/L）"],["cysc","血清胱抑素-C Cys-C（mg/L）"]]],
  ["心内杂音", [["heart_rate","心率（次/分）"],["murmur_grade","杂音强度评级（I–VI）"]]],
  ["放射学", [["vhs","椎心率评分 VHS"]]],
- ["左心超声", [["lad","LAd（mm）"],["ao","Ao（mm）"],["la_ao","LA/Ao"],["lved","LVED（mm）"],["lveddn","LVEDDn"],["lvfs","LVFS（%）"],["e_wave","E（二尖瓣 E 峰，m/s）"],["epss","EPSS（mm）"],["mine","MINE 评分"]]],
+ ["左心超声", [["lad","LAd（mm）"],["ao","Ao（mm）"],["la_ao","LA/Ao"],["lved","LVED（mm）"],["lveddn","LVIDDN（自动计算）"],["lvfs","LVFS（%）"],["e_wave","E（二尖瓣 E 峰，m/s）"],["epss","EPSS（mm）"],["mine","MINE 评分"]]],
  ["右心超声", [["tr","TR（三尖瓣反流速度，m/s）"],["rv_tei","RV Tei 指数"],["pa","PA 压力/血流速度"]]],
  ["左肾内动脉", [["l_psv","PSV（cm/s）"],["l_edv","EDV（cm/s）"],["l_ri","RI"]]],
  ["左肾内静脉", [["l_vii","VII"],["l_rvsi","RVSI"],["l_irvf","IRVF"]]],
@@ -106,7 +106,7 @@ async function saveFollow(){
  if(error){$("followMsg").textContent=error.message;return}
  $("followModal").classList.add("hidden");toast("随访已保存");await refresh();
 }
-document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(b.dataset.page+"Page").classList.remove("hidden")});
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));$(b.dataset.page+"Page").classList.remove("hidden");if(b.dataset.page==="analysis")renderAnalysis()});
 $("loginBtn").onclick=async()=>{if(!db)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});$("loginMsg").textContent=error?.message||"";if(data?.user)await enter(data.user)};
 $("signupBtn").onclick=async()=>{if(!db)return;const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("loginMsg").textContent=error?.message||"注册成功。请按项目设置完成邮箱验证，再由管理员分配角色。"};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
