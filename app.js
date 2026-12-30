@@ -6,19 +6,18 @@ const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_
 const $ = id => document.getElementById(id);
 let currentUser=null, profile=null, cases=[], followups=[], editingCase=null, editingFollow=null, reviewingCase=null;
 const sections = [
- ["病患信息", [["name","动物昵称"],["sex","性别"],["medical_no","病历号"],["case_no","病例编号"],["neutered","绝育情况"],["weight","体重（kg）"],["breed","品种"],["owner_name","主人姓名"],["owner_phone","联系方式"],["stage","ACVIM 分期"],["exam_date","检查日期"],["recorder","记录医师"]]],
+ ["病患信息", [["name","动物昵称"],["sex","性别"],["medical_no","病历号"],["case_no","病例编号"],["neutered","绝育情况"],["weight","体重（kg）"],["breed","品种"],["age","年龄（岁）"],["owner_name","主人姓名"],["owner_phone","联系方式"],["stage","ACVIM 分期"],["exam_date","检查日期"],["recorder","记录医师"]]],
  ["生化指标", [["cr","肌酐 Cr（μmol/L）"],["bun","尿素氮 BUN（mmol/L）"],["sdma","SDMA（μg/dL）"],["ntprobnp","NT-proBNP（pmol/L）"],["cysc","血清胱抑素-C Cys-C（mg/L）"]]],
  ["心内杂音", [["heart_rate","心率（次/分）"],["murmur_grade","杂音强度评级（I–VI）"]]],
  ["放射学", [["vhs","椎心率评分 VHS"]]],
  ["左心超声", [["lad","LAd（mm）"],["ao","Ao（mm）"],["la_ao","LA/Ao"],["lved","LVED（mm）"],["lveddn","LVEDDn"],["lvfs","LVFS（%）"],["e_wave","E（二尖瓣 E 峰，m/s）"],["epss","EPSS（mm）"],["mine","MINE 评分"]]],
  ["右心超声", [["tr","TR（三尖瓣反流速度，m/s）"],["rv_tei","RV Tei 指数"],["pa","PA 压力/血流速度"]]],
- ["肾结构", [["kidney_length","肾长轴（cm）"],["kidney_width","肾短轴（cm）"],["cortex","皮质厚度（cm）"]]],
- ["左肾内动脉", [["l_psv","PSV（cm/s）"],["l_edv","EDV（cm/s）"],["l_ri","RI"],["l_pi","PI"]]],
+ ["左肾内动脉", [["l_psv","PSV（cm/s）"],["l_edv","EDV（cm/s）"],["l_ri","RI"]]],
  ["左肾内静脉", [["l_vii","VII"],["l_rvsi","RVSI"],["l_irvf","IRVF"]]],
- ["右肾内动脉", [["r_psv","PSV（cm/s）"],["r_edv","EDV（cm/s）"],["r_ri","RI"],["r_pi","PI"]]],
+ ["右肾内动脉", [["r_psv","PSV（cm/s）"],["r_edv","EDV（cm/s）"],["r_ri","RI"]]],
  ["右肾内静脉", [["r_vii","VII"],["r_rvsi","RVSI"],["r_irvf","IRVF"]]]
 ];
-const requiredKeys = ["name","case_no","sex","weight","breed","stage","exam_date","cr","bun","sdma","ntprobnp","heart_rate","murmur_grade","vhs","lad","ao","la_ao","lved","lveddn","lvfs","e_wave","epss","mine","tr","rv_tei","pa","kidney_length","kidney_width","cortex","l_psv","l_edv","l_ri","l_pi","l_vii","l_rvsi","l_irvf","r_psv","r_edv","r_ri","r_pi","r_vii","r_rvsi","r_irvf","cysc"];
+const requiredKeys = ["name","sex","medical_no","case_no","neutered","age","weight","breed","stage","exam_date","recorder","heart_rate","murmur_grade","cr","bun","sdma","ntprobnp","cysc","lad","ao","la_ao","lved","lveddn","lvfs","e_wave","epss","mine","tr","rv_tei","pa","l_psv","l_edv","l_ri","l_vii","l_rvsi","l_irvf"];
 const labels = Object.fromEntries(sections.flatMap(s=>s[1]).map(x=>[x[0],x[1]]));
 const isEditor = () => profile && ["researcher","admin"].includes(profile.role);
 function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2300)}
@@ -68,23 +67,24 @@ function renderReviews(){
  $("reviewList").innerHTML=cases.map(c=>{const d=c.data||{},q=completeness(c);return `<article class="review-card"><h3>${esc(d.case_no||"未编号")} · ${esc(d.name||"未命名")} <span class="status ${c.review_status==="已审核"?"good":"review"}">${esc(c.review_status||"待审核")}</span></h3><p>分期：${esc(stageName(d.stage))}　|　资料完成度：${q.pct}%　|　缺失项目：${q.missing.length}</p><p>审核意见：${esc(c.review_note||"尚无审核意见")}</p><button class="secondary small" onclick="openReview('${c.id}')">填写审核意见</button> <button class="outline small" onclick="openCase('${c.id}')">查看档案</button></article>`}).join("")||"<p class='muted'>暂无病例。</p>";
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function field(k,label,value=""){return `<div class="field"><label>${label}</label><input data-key="${k}" value="${esc(value)}" ${!isEditor()?"disabled":""}></div>`}
+function field(k,label,value=""){return `<div class="field"><label>${label}${requiredKeys.includes(k)?" *":""}</label><input data-key="${k}" value="${esc(value)}" ${!isEditor()?"disabled":""}></div>`}
 function openCase(id){
  if(!isEditor()&&profile.role!=="teacher"){toast("无权查看");return}
  editingCase=cases.find(c=>c.id===id)||null;const d=editingCase?.data||{};
  $("modalTitle").textContent=editingCase?`病例档案 · ${d.case_no||""}`:"新增病例";
  $("caseForm").innerHTML=sections.map(([title,items])=>`<div class="section-title">${title}</div><div class="${title==="病患信息"?"form-grid":"metric-grid"}">${items.map(([k,l])=>field(k,l,val(d[k]))).join("")}</div>`).join("");
- $("saveCaseBtn").classList.toggle("hidden",!isEditor());$("caseFormMsg").textContent="";$("caseModal").classList.remove("hidden");
+ $("saveCaseBtn").classList.toggle("hidden",!isEditor());$("deleteCaseBtn").classList.toggle("hidden",!isEditor()||!editingCase);$("caseFormMsg").textContent="";$("caseModal").classList.remove("hidden");$("caseForm").querySelectorAll("[data-key=weight],[data-key=lved]").forEach(el=>el.addEventListener("input",()=>{const w=Number($("caseForm").querySelector("[data-key=weight]")?.value),lv=Number($("caseForm").querySelector("[data-key=lved]")?.value),out=$("caseForm").querySelector("[data-key=lveddn]");if(out&&w>0&&lv>0)out.value=((lv/10)/Math.pow(w,0.294)).toFixed(3)}));
 }
 async function saveCase(){
  if(!isEditor())return;
- const data={...(editingCase?.data||{})};$("caseForm").querySelectorAll("[data-key]").forEach(el=>data[el.dataset.key]=el.value.trim());
+ const data={...(editingCase?.data||{})};$("caseForm").querySelectorAll("[data-key]").forEach(el=>data[el.dataset.key]=el.value.trim());const w=Number(data.weight),lv=Number(data.lved);if(w>0&&lv>0)data.lveddn=((lv/10)/Math.pow(w,0.294)).toFixed(3);
  if(!data.case_no){$("caseFormMsg").textContent="请填写病例编号。";return}
  const payload={data,review_status:editingCase?.review_status||"待审核"};
  const result=editingCase?await db.from("cases").update(payload).eq("id",editingCase.id):await db.from("cases").insert(payload);
  if(result.error){$("caseFormMsg").textContent=result.error.message;return}
  $("caseModal").classList.add("hidden");toast("病例已保存");await refresh();
 }
+async function deleteCase(){if(!isEditor()||!editingCase)return;if(!confirm("确定删除该病例吗？关联随访记录也会删除，此操作不可撤销。"))return;const {error}=await db.from("cases").delete().eq("id",editingCase.id);if(error){$("caseFormMsg").textContent="删除失败："+error.message+"。请检查数据库 DELETE 权限。";return}$("caseModal").classList.add("hidden");toast("病例已删除");await refresh()}
 function openReview(id){
  reviewingCase=cases.find(c=>c.id===id);if(!reviewingCase)return;
  $("reviewForm").innerHTML=`<p><b>${esc(reviewingCase.data?.case_no||"")}</b> · ${esc(reviewingCase.data?.name||"")}</p><div class="field"><label>审核状态</label><select id="reviewStatus"><option>待审核</option><option>已审核</option><option>需补充</option></select></div><div class="field" style="margin-top:12px"><label>带教意见 / 待补充项目</label><textarea id="reviewNote" placeholder="请填写具体缺失数据、检查建议或修改意见">${esc(reviewingCase.review_note||"")}</textarea></div>`;
@@ -111,8 +111,10 @@ $("loginBtn").onclick=async()=>{if(!db)return;const {data,error}=await db.auth.s
 $("signupBtn").onclick=async()=>{if(!db)return;const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("loginMsg").textContent=error?.message||"注册成功。请按项目设置完成邮箱验证，再由管理员分配角色。"};
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("newCaseBtn").onclick=$("newCaseTop").onclick=()=>{editingCase=null;openCase("new")};
-$("saveCaseBtn").onclick=saveCase;$("saveReviewBtn").onclick=saveReview;$("newFollowupBtn").onclick=openFollow;$("saveFollowBtn").onclick=saveFollow;
+$("saveCaseBtn").onclick=saveCase;$("deleteCaseBtn").onclick=deleteCase;$("saveReviewBtn").onclick=saveReview;$("newFollowupBtn").onclick=openFollow;$("saveFollowBtn").onclick=saveFollow;
 $("caseSearch").oninput=renderCases;$("stageFilter").onchange=renderCases;$("statusFilter").onchange=renderCases;
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add("hidden"));
 window.openCase=openCase;window.openReview=openReview;
 init();
+function renderAnalysis(){const key=$("analysisMetric")?.value;if(!key)return;const gs=["健康对照","B1","B2","C","D"];const rows=gs.map(g=>{const a=cases.filter(c=>c.data?.stage===g).map(c=>Number(c.data?.[key])).filter(Number.isFinite);const m=a.length?a.reduce((s,x)=>s+x,0)/a.length:0;const sd=a.length>1?Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)):null;return "<tr><td>"+g+"</td><td>"+a.length+"</td><td>"+(a.length?m.toFixed(3):"—")+"</td><td>"+(sd===null?"—":sd.toFixed(3))+"</td></tr>"}).join("");$("analysisResults").innerHTML="<p>按 ACVIM 分期汇总；缺失值不参与计算。</p><div class=table-wrap><table><thead><tr><th>组别</th><th>n</th><th>均值</th><th>标准差</th></tr></thead><tbody>"+rows+"</tbody></table></div><p class=muted>此版为描述性组内统计，组间显著性检验与事后比较需在核对统计方案后加入。</p>"}
+window.renderAnalysis=renderAnalysis;
