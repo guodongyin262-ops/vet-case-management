@@ -24,7 +24,7 @@
   <button class="nav active" data-page="dashboard">总览</button>
   <button class="nav" data-page="cases">病例档案</button>
   <button class="nav" data-page="followups">随访记录</button>
-  <button class="nav" data-page="reviews">带教审核</button>
+  <button class="nav" data-page="reviews">带教审核</button><button class="nav" data-page="analysis">数据分析</button>
 </aside>
 <main>
 <section id="dashboardPage" class="page">
@@ -46,9 +46,10 @@
  <div class="page-heading"><div><h2>带教审核</h2><p class="muted">带教老师可查看全部病例、标记资料问题并填写指导意见</p></div></div>
  <div id="reviewList"></div>
 </section>
+<section id="analysisPage" class="page hidden"><div class="page-heading"><div><h2>数据分析</h2><p class="muted">按 ACVIM 分期汇总科研指标</p></div></div><div class="panel"><div class="field"><label>选择指标</label><select id="analysisMetric" onchange="renderAnalysis()"><option value="age">年龄（岁）</option><option value="weight">体重（kg）</option><option value="cr">肌酐 Cr</option><option value="bun">尿素氮 BUN</option><option value="sdma">SDMA</option><option value="ntprobnp">NT-proBNP</option><option value="cysc">Cys-C</option><option value="la_ao">LA/Ao</option><option value="lveddn">LVIDDN</option><option value="lvfs">LVFS</option><option value="rv_tei">RV Tei</option><option value="l_ri">左肾 RI</option><option value="l_vii">左肾 VII</option><option value="l_rvsi">左肾 RVSI</option></select></div><div id="analysisResults" style="margin-top:16px"></div></div></section>
 </main></div>
 </div>
-<div id="caseModal" class="modal hidden"><div class="modal-card wide"><div class="modal-head"><h2 id="modalTitle">病例档案</h2><button class="x" data-close="caseModal">×</button></div><div id="caseForm" class="modal-body"></div><div class="modal-foot"><span id="caseFormMsg" class="message"></span><button class="secondary" data-close="caseModal">取消</button><button id="saveCaseBtn">保存病例</button></div></div></div>
+<div id="caseModal" class="modal hidden"><div class="modal-card wide"><div class="modal-head"><h2 id="modalTitle">病例档案</h2><button class="x" data-close="caseModal">×</button></div><div id="caseForm" class="modal-body"></div><div class="modal-foot"><span id="caseFormMsg" class="message"></span><button class="secondary" data-close="caseModal">取消</button><button id="deleteCaseBtn" class="danger hidden">删除病例</button><button id="saveCaseBtn">保存病例</button></div></div></div>
 <div id="followModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>新增随访</h2><button class="x" data-close="followModal">×</button></div><div class="modal-body" id="followForm"></div><div class="modal-foot"><span id="followMsg" class="message"></span><button class="secondary" data-close="followModal">取消</button><button id="saveFollowBtn">保存随访</button></div></div></div>
 <div id="reviewModal" class="modal hidden"><div class="modal-card"><div class="modal-head"><h2>审核与指导意见</h2><button class="x" data-close="reviewModal">×</button></div><div class="modal-body" id="reviewForm"></div><div class="modal-foot"><span id="reviewMsg" class="message"></span><button class="secondary" data-close="reviewModal">取消</button><button id="saveReviewBtn">提交审核</button></div></div></div>
 <div id="toast" class="toast"></div>
